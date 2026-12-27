@@ -4,7 +4,7 @@ A Stream Deck plugin that tunes the radios and works the transponder on PMDG's n
 
 ## Status
 
-Step 1 is done: on 22 December 2026 every function was read and written on the real aircraft (737-800 package 4.0.76). Step 2 is done: the skeleton plugin runs on the device. Step 3 is done: all seven keys and both strip modes work against a fake sim, and the owner approved the feel on the device. Step 4 is done: the whole panel controls the real aircraft, and it recovers after going to the menu and loading the 737 again. Step 5 is done: the owner has tested a clean install, and the mode knob is followed at once in a new cockpit. The release workflow is written but has never run on GitHub. **Next: the PMDG questions under Publishing.** Items marked "unverified" have not been tried against the sim.
+Step 1 is done: on 22 December 2026 every function was read and written on the real aircraft (737-800 package 4.0.76). Step 2 is done: the skeleton plugin runs on the device. Step 3 is done: all seven keys and both strip modes work against a fake sim, and the owner approved the feel on the device. Step 4 is done: the whole panel controls the real aircraft, and it recovers after going to the menu and loading the 737 again. Step 5 is done: the owner has tested a clean install, and the mode knob is followed at once in a new cockpit. The release workflow is written but has never run on GitHub. The licence acceptance step works on the device. **Next: test the release workflow with a tag, then the owner decides about publishing.** Items marked "unverified" have not been tried against the sim.
 
 ## Commands
 
@@ -55,6 +55,7 @@ VHF 3 is deliberately left out, with NAV 2 in its place.
 - Pressing any dial swaps active and standby.
 - VHF 1 is selected at startup. Values show as dashes until the sim sends them.
 - The strip says `WAITING FOR MSFS` or `LOAD THE PMDG 737` when there is nothing to control, and Mode says `NO DATA` when PMDG sends none.
+- On first use, dials 1 and 2 open PMDG's licence and dials 3 and 4 accept it. Nothing connects to the sim until then (`src/sim/licensedSim.ts`). Acceptance is kept in Stream Deck's global settings. The licence is opened from the user's own PMDG installation, so that the repo needs no copy.
 - If the sim still has a different value after the user stops, the affected keys and dials show Stream Deck's warning triangle.
 - VHF kHz: careful clicks move one channel, and quick spins move in 25 kHz steps. The threshold is in `src/core/turnSpeed.ts`.
 
@@ -148,7 +149,7 @@ The three original risks did not occur in the step 1 test:
 - Never commit PMDG's header or other PMDG files. Read the header from the user's own installation.
 - PMDG's SDK terms (in `PMDG_737_MSFS_SDK.pdf`, next to the header) require users to be shown its EULA and accept it, at install or first run. They limit use to private, non-commercial entertainment and allow control of the aircraft only through the SDK's methods. Before going public, ask PMDG whether standard events such as `COM1_RADIO_SWAP` are allowed, and check the terms against Apache 2.0.
 - Other terms to settle with PMDG: the bundled EULA only allows use with Prepar3D, add-ons for other simulators need written permission (clause 1s), and a product that modifies PMDG's `.ini` files must go to PMDG for checking first (clause 1r). The plugin must therefore never edit `737_Options.ini` itself.
-- The repo is private at https://github.com/cnorthwood/737-stream-deck-radio-panel until PMDG has answered. This overrides the line above about making it public.
+- The repo is private at https://github.com/cnorthwood/737-stream-deck-radio-panel until the owner decides otherwise. No reports were found of PMDG acting against free SDK tools, and other tools show the licence as we do. Asking PMDG is optional.
 - `node-simconnect` is LGPL 3.0. Include its licence and ship it as a separate, replaceable module, not bundled into the plugin's file.
 
 ## References

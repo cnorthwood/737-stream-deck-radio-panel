@@ -1,5 +1,6 @@
 import {
   type DialAction,
+  type DialDownEvent,
   type DialRotateEvent,
   SingletonAction,
   type WillAppearEvent,
@@ -44,8 +45,8 @@ export class PanelDial extends SingletonAction {
     this.#panel.turnDial(action.coordinates.column, payload.ticks)
   }
 
-  override onDialDown(): void {
-    this.#panel.pressDial()
+  override onDialDown({ action }: DialDownEvent): void {
+    this.#panel.pressDial(action.coordinates.column)
   }
 
   #shows(column: number, refusal: Refusal): boolean {

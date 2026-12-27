@@ -15,6 +15,8 @@ export type Command =
   | { type: 'setSquawk'; squawk: string }
   | { type: 'setMode'; mode: TransponderMode }
   | { type: 'ident' }
+  | { type: 'openLicence' }
+  | { type: 'acceptLicence' }
 
 /** What the sim tells the panel. */
 export type Reading =
@@ -23,7 +25,9 @@ export type Reading =
   | { type: 'mode'; mode: TransponderMode }
   | { type: 'ident'; isActive: boolean }
 
-export type SimStatus = 'noSim' | 'otherAircraft' | 'ready'
+/** PMDG's licence has to be opened and accepted once, before anything else happens. */
+export type LicenceStatus = 'licenceUnread' | 'licenceMissing' | 'licenceOpened'
+export type SimStatus = LicenceStatus | 'noSim' | 'otherAircraft' | 'ready'
 
 /** Something the user asked for that did not happen in the aircraft. */
 export type Refusal =
@@ -33,11 +37,24 @@ export type Refusal =
   | { type: 'ident' }
 
 const STATUS_MESSAGES = { noSim: 'WAITING FOR MSFS', otherAircraft: 'LOAD THE PMDG 737' }
+const READ_LICENCE = { title: 'READ LICENCE', detail: "PMDG's, at the end of the PDF" }
+const LICENCE_CHOICES: Record<LicenceStatus, [left: LicenceChoice, right: LicenceChoice]> = {
+  licenceUnread: [READ_LICENCE, { title: 'FIRST USE', detail: 'Press dial 1 to read it' }],
+  licenceMissing: [READ_LICENCE, { title: 'NOT FOUND', detail: 'Is the PMDG 737 installed?' }],
+  licenceOpened: [READ_LICENCE, { title: 'I ACCEPT', detail: 'Private, non-commercial use only' }],
+}
 const IDENT_REPLY_MS = 1000
+
+export interface LicenceChoice {
+  title: string
+  detail: string
+}
 
 /** `text` is undefined until the sim has sent the value. */
 export type StripSlot =
   | { role: 'message'; column: number; text: string }
+  /** Each choice is spread over two dials. */
+  | { role: 'licence'; half: 'left' | 'right'; choice: LicenceChoice }
   | { role: 'standby' | 'active'; part: 'mhz' | 'khz'; text: string | undefined }
   | { role: 'squawk'; digitIndex: number; text: string | undefined }
 
@@ -115,7 +132,8 @@ export class Panel {
     else this.#turnStandby(this.#selection, column, clicks)
   }
 
-  pressDial(): void {
+  pressDial(column: number): void {
+    if (isLicenceStatus(this.#simStatus)) return this.#pressLicenceChoice(column)
     if (this.#selection === 'squawk') return
     const { active, standby } = this.#radios[this.#selection]
     const previousActive = active.shown
@@ -125,6 +143,11 @@ export class Panel {
     standby.setByUser(previousActive)
     this.#sendCommand({ type: 'swap', radio: this.#selection })
     this.#notify()
+  }
+
+  #pressLicenceChoice(column: number): void {
+    if (column < 2) this.#sendCommand({ type: 'openLicence' })
+    else if (this.#simStatus === 'licenceOpened') this.#sendCommand({ type: 'acceptLicence' })
   }
 
   shortPressMode(): void {
@@ -189,6 +212,11 @@ export class Panel {
   /** What to show above a dial, or undefined if there is nothing there. */
   slot(column: number): StripSlot | undefined {
     if (column < 0 || column > 3) return undefined
+    if (isLicenceStatus(this.#simStatus)) {
+      const [left, right] = LICENCE_CHOICES[this.#simStatus]
+      const half = column % 2 === 0 ? 'left' : 'right'
+      return { role: 'licence', half, choice: column < 2 ? left : right }
+    }
     if (this.#simStatus !== 'ready') return { role: 'message', column, text: STATUS_MESSAGES[this.#simStatus] }
     if (this.#selection === 'squawk') {
       return { role: 'squawk', digitIndex: column, text: this.#squawk.shown?.[column] }
@@ -250,4 +278,8 @@ export class Panel {
   #notify(): void {
     for (const listener of this.#changeListeners) listener()
   }
+}
+
+function isLicenceStatus(status: SimStatus): status is LicenceStatus {
+  return status in LICENCE_CHOICES
 }

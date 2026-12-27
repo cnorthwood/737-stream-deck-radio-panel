@@ -24,7 +24,12 @@ function createPanel(options?: FakeSimOptions) {
   return { panel, commands, refusals }
 }
 
-const stripText = (panel: Panel) => [0, 1, 2, 3].map((column) => panel.slot(column)?.text).join(' ')
+const stripText = (panel: Panel) => [0, 1, 2, 3].map((column) => textAt(panel, column)).join(' ')
+
+function textAt(panel: Panel, column: number): string | undefined {
+  const slot = panel.slot(column)
+  return slot !== undefined && 'text' in slot ? slot.text : undefined
+}
 
 test('starts on VHF 1, and does nothing until the sim sends values', () => {
   const panel = new Panel(() => assert.fail('nothing should be sent'))
@@ -34,7 +39,7 @@ test('starts on VHF 1, and does nothing until the sim sends values', () => {
   panel.setSimStatus('ready')
   assert.deepEqual(panel.slot(0), { role: 'standby', part: 'mhz', text: undefined })
   panel.turnDial(0, 1)
-  panel.pressDial()
+  panel.pressDial(0)
   panel.shortPressMode()
   panel.longPressMode()
 })
@@ -63,7 +68,7 @@ test('careful kHz clicks move one channel, and a quick spin moves in 25 kHz step
     mock.timers.tick(150)
     panel.turnDial(1, 1)
   }
-  assert.equal(panel.slot(1)?.text, '940', 'ten slow clicks')
+  assert.equal(textAt(panel, 1), '940', 'ten slow clicks')
 
   mock.timers.tick(1000)
   for (let click = 0; click < 10; click++) {
@@ -71,13 +76,13 @@ test('careful kHz clicks move one channel, and a quick spin moves in 25 kHz step
     panel.turnDial(1, 1)
   }
   // Five clicks at normal speed to .975, then five quick ones from .000 to .100.
-  assert.equal(panel.slot(1)?.text, '100', 'ten quick clicks')
+  assert.equal(textAt(panel, 1), '100', 'ten quick clicks')
 })
 
 test('late replies never pull the display back during a turn', () => {
   const { panel } = createPanel({ replyDelayMs: 200 })
   const shown: number[] = []
-  panel.onChange(() => shown.push(Number(panel.slot(0)?.text)))
+  panel.onChange(() => shown.push(Number(textAt(panel, 0))))
   for (let click = 0; click < 5; click++) {
     panel.turnDial(0, 1)
     mock.timers.tick(100)
@@ -89,15 +94,15 @@ test('late replies never pull the display back during a turn', () => {
 test('goes back to the value in the sim if it ignored the turn', () => {
   const { panel, refusals } = createPanel({ ignoresCommands: true })
   panel.turnDial(0, 3)
-  assert.equal(panel.slot(0)?.text, '127.')
+  assert.equal(textAt(panel, 0), '127.')
   mock.timers.tick(SETTLE_MS)
-  assert.equal(panel.slot(0)?.text, '124.')
+  assert.equal(textAt(panel, 0), '124.')
   assert.deepEqual(refusals, [{ type: 'standby', radio: 'vhf1' }])
 })
 
 test('warns about every kind of change that the sim ignores', () => {
   const { panel, refusals } = createPanel({ ignoresCommands: true })
-  panel.pressDial()
+  panel.pressDial(0)
   panel.select('squawk')
   panel.turnDial(0, 1)
   panel.shortPressMode()
@@ -112,7 +117,7 @@ test('never warns when the sim does as it is asked', () => {
     panel.turnDial(click % 2, 1)
     mock.timers.tick(30)
   }
-  panel.pressDial()
+  panel.pressDial(0)
   panel.shortPressMode()
   panel.pressIdent()
   mock.timers.tick(10_000)
@@ -126,7 +131,7 @@ test('blanks everything when the sim goes away, even just after a turn', () => {
   panel.setSimStatus('otherAircraft')
   mock.timers.tick(5000)
   panel.turnDial(0, 1)
-  assert.equal(panel.slot(0)?.text, 'LOAD THE PMDG 737')
+  assert.equal(textAt(panel, 0), 'LOAD THE PMDG 737')
   assert.deepEqual(refusals, [])
   assert.equal(panel.squawk, undefined)
   assert.equal(panel.mode, undefined)
@@ -142,9 +147,9 @@ test('shows a change made in the cockpit', () => {
 
 test('swaps at once, and swapping again before the sim replies returns to the start', () => {
   const { panel, commands } = createPanel()
-  panel.pressDial()
+  panel.pressDial(0)
   assert.equal(stripText(panel), '121. 350 124. 880')
-  panel.pressDial()
+  panel.pressDial(0)
   mock.timers.tick(5000)
   assert.equal(stripText(panel), '124. 880 121. 350')
   assert.deepEqual(commands.map((command) => command.type), ['swap', 'swap'])
@@ -156,7 +161,7 @@ test('squawk dials change one digit each, stay within 0 to 7, and ignore presses
   assert.equal(stripText(panel), '1 2 3 4')
   panel.turnDial(0, -2)
   panel.turnDial(3, 4)
-  panel.pressDial()
+  panel.pressDial(0)
   assert.equal(stripText(panel), '7 2 3 0')
   assert.deepEqual(commands, [
     { type: 'setSquawk', squawk: '7234' },
@@ -198,4 +203,18 @@ test('IDENT lights only while the sim says it is on', () => {
   mock.timers.tick(10_000)
   assert.equal(panel.isIdentActive, false)
   assert.deepEqual(commands, [{ type: 'ident' }])
+})
+
+test('offers acceptance only after the licence has been opened, and on different dials', () => {
+  const { panel, commands } = createPanel({ ignoresCommands: true })
+  commands.length = 0
+  panel.setSimStatus('licenceUnread')
+  panel.pressDial(3)
+  panel.turnDial(0, 1)
+  assert.deepEqual(commands, [])
+  panel.pressDial(0)
+  panel.setSimStatus('licenceOpened')
+  panel.pressDial(1)
+  panel.pressDial(2)
+  assert.deepEqual(commands, [{ type: 'openLicence' }, { type: 'openLicence' }, { type: 'acceptLicence' }])
 })

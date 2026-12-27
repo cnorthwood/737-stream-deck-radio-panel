@@ -22,6 +22,7 @@ const drawings = new Map<string, string>()
 let server: WebSocketServer
 let plugin: ChildProcess
 let socket: WebSocket
+let savedSettings: { licenceAcceptedAt?: string } | undefined
 
 before(async () => {
   server = new WebSocketServer({ port: 0, host: '127.0.0.1' })
@@ -41,7 +42,11 @@ before(async () => {
   })
   ;[socket] = (await once(server, 'connection')) as [WebSocket]
   socket.on('message', (rawMessage) => {
-    const { event, context, payload } = JSON.parse(String(rawMessage))
+    const { event, context, payload, id } = JSON.parse(String(rawMessage))
+    if (event === 'getGlobalSettings') {
+      socket.send(JSON.stringify({ event: 'didReceiveGlobalSettings', id, payload: { settings: {} } }))
+    }
+    if (event === 'setGlobalSettings') savedSettings = payload
     const image: string | undefined = event === 'setFeedback' ? payload.slice : event === 'setImage' ? payload.image : undefined
     if (image !== undefined) drawings.set(context, Buffer.from(image.split(',')[1]!, 'base64').toString())
   })
@@ -92,7 +97,16 @@ async function expectSoon(read: () => string, expected: string): Promise<void> {
 
 test('every action in the manifest draws itself when it appears', async () => {
   await expectSoon(() => String(drawings.size), String(manifest.Actions.length + 3))
+})
+
+test('the first run asks for PMDG\'s licence to be read and accepted', async () => {
+  await expectSoon(() => textOf('dial3')[0] ?? '', 'FIRST USE')
+  sendEvent('dialDown', `${PLUGIN_ID}.dial`, 0)
+  await expectSoon(() => textOf('dial3')[0] ?? '', 'I ACCEPT')
+  assert.equal(savedSettings, undefined)
+  sendEvent('dialDown', `${PLUGIN_ID}.dial`, 3)
   await expectSoon(strip, '124. 880 121. 350')
+  await expectSoon(() => typeof savedSettings?.licenceAcceptedAt, 'string')
 })
 
 test('selecting, tuning and swapping reach the strip', async () => {

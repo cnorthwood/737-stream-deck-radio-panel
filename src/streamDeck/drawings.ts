@@ -28,6 +28,11 @@ export function drawStripSlot(slot: StripSlot | undefined): string {
     const middleOfStrip = 400 - slot.column * 200
     return svg(200, 100, drawText(slot.text, middleOfStrip, 70, MESSAGE_SIZE, '#c8c8c8', 'middle'))
   }
+  if (slot.role === 'licence') {
+    const middleOfChoice = slot.half === 'left' ? 200 : 0
+    const title = drawText(slot.choice.title, middleOfChoice, 52, 46, '#ffffff', 'middle')
+    return svg(200, 100, title + drawText(slot.choice.detail, middleOfChoice, 84, 23, '#c8c8c8', 'middle'))
+  }
   const colour = COLOURS[slot.role]
 
   if (slot.role === 'squawk') {

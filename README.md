@@ -4,6 +4,8 @@ Tunes the radios and works the transponder on PMDG's 737 in Microsoft Flight Sim
 
 This is an unofficial project. It is not made or endorsed by PMDG, Elgato or Microsoft. For flight simulation only.
 
+**PMDG's licence limits this plugin to private, non-commercial entertainment.** It must not be used for training, or by a business.
+
 ## What you need
 
 - A Stream Deck +, with Stream Deck 7.1 or later, on Windows
@@ -26,7 +28,8 @@ This is an unofficial project. It is not made or endorsed by PMDG, Elgato or Mic
    EnableDataBroadcast=1
    ```
 
-3. Load the 737. The panel connects by itself, whichever program you start first.
+3. Read and accept PMDG's licence, which their terms require. Press dial 1 or 2 to open their SDK manual from your own installation; the licence is at the end. Then press dial 3 or 4 to accept. You only do this once, and the panel does nothing until you have.
+4. Load the 737. The panel connects by itself, whichever program you start first.
 
 ## Using it
 
@@ -55,6 +58,8 @@ Every change goes to the aircraft straight away.
 
 | What you see | What it means |
 |---|---|
+| `READ LICENCE` | PMDG's licence has not been accepted yet. See step 3 above. |
+| `NOT FOUND` | PMDG's SDK manual is not where the 737 installs it. The log says where the plugin looked. |
 | `WAITING FOR MSFS` | The simulator is not running, or the plugin cannot find PMDG's SDK header. The log says which. |
 | `LOAD THE PMDG 737` | A different aircraft is loaded. The panel leaves it alone. |
 | `NO DATA` on the Mode key | Normal at the main menu and while the 737 loads. If it stays in the cockpit, PMDG's data output is off. See step 2 above. |
@@ -83,4 +88,4 @@ The tests use a fake simulator. `npm run sim-test` changes settings in the real 
 
 ## Licence
 
-[Apache 2.0](LICENSE). The plugin uses [node-simconnect](https://github.com/EvenAR/node-simconnect), which is under LGPL 3.0 or later. It ships as a separate copy in `bin/node_modules`, with its licence, so that you can replace it. No PMDG files are included: the plugin reads the SDK header from your own installation.
+[Apache 2.0](LICENSE) covers this project's own code. Using it with PMDG's 737 is also subject to PMDG's licence. The plugin uses [node-simconnect](https://github.com/EvenAR/node-simconnect), which is under LGPL 3.0 or later. It ships as a separate copy in `bin/node_modules`, with its licence, so that you can replace it. No PMDG files are included: the plugin reads the SDK header from your own installation.
