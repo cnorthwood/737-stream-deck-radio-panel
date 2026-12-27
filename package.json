@@ -1,0 +1,33 @@
+{
+  "name": "pmdg-737-stream-deck-radio-panel",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Stream Deck + radio and transponder panel for the PMDG 737 in MSFS 2024",
+  "license": "Apache-2.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "typecheck": "tsc",
+    "test": "node --test --test-force-exit \"test/**/*.test.ts\"",
+    "sim-test": "node scripts/simTest.ts",
+    "build": "node scripts/build.ts",
+    "validate": "streamdeck validate io.github.cnorthwood.737-stream-deck-radio-panel.sdPlugin",
+    "clean-profile": "node scripts/cleanProfile.ts",
+    "pack": "npm run build && streamdeck pack io.github.cnorthwood.737-stream-deck-radio-panel.sdPlugin --output dist --force --no-update-check"
+  },
+  "dependencies": {
+    "@elgato/streamdeck": "^3.0.8",
+    "node-simconnect": "^4.2.1"
+  },
+  "devDependencies": {
+    "@elgato/cli": "^1.10.7",
+    "@types/node": "^24.19.5",
+    "@types/ws": "^8.18.2",
+    "@zip.js/zip.js": "^2.29.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "ws": "^8.23.4"
+  }
+}

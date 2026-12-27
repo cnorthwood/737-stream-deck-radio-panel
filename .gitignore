@@ -1,0 +1,11 @@
+node_modules/
+dist/
+*.log
+
+# PMDG files must never be committed
+PMDG_*
+737*_Options.ini
+
+# Stream Deck build output
+*.sdPlugin/bin/
+*.sdPlugin/logs/
