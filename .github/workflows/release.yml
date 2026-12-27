@@ -34,7 +34,10 @@ jobs:
       - run: npm test
       # Stream Deck versions have four parts.
       - run: npm run pack -- --version "${TAG#v}.0"
+      # flightsim.to only accepts .zip and .rar files.
+      - run: Compress-Archive -Path dist/*.streamDeckPlugin, README.md, LICENSE -DestinationPath "dist/737-radio-panel-$env:TAG.zip"
+        shell: pwsh
       # A draft, so that nothing is released until someone has read it and pressed Publish.
-      - run: gh release create "$TAG" dist/*.streamDeckPlugin --draft --verify-tag --generate-notes
+      - run: gh release create "$TAG" dist/*.streamDeckPlugin dist/*.zip --draft --verify-tag --generate-notes
         env:
           GH_TOKEN: ${{ github.token }}

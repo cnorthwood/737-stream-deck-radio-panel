@@ -4,7 +4,7 @@ A Stream Deck plugin that tunes the radios and works the transponder on PMDG's n
 
 ## Status
 
-Step 1 is done: on 22 December 2026 every function was read and written on the real aircraft (737-800 package 4.0.76). Step 2 is done: the skeleton plugin runs on the device. Step 3 is done: all seven keys and both strip modes work against a fake sim, and the owner approved the feel on the device. Step 4 is done: the whole panel controls the real aircraft, and it recovers after going to the menu and loading the 737 again. Step 5 is done: the owner has tested a clean install, and the mode knob is followed at once in a new cockpit. The release workflow is written but has never run on GitHub. The licence acceptance step works on the device. **Next: test the release workflow with a tag, then the owner decides about publishing.** Items marked "unverified" have not been tried against the sim.
+Step 1 is done: on 22 December 2026 every function was read and written on the real aircraft (737-800 package 4.0.76). Step 2 is done: the skeleton plugin runs on the device. Step 3 is done: all seven keys and both strip modes work against a fake sim, and the owner approved the feel on the device. Step 4 is done: the whole panel controls the real aircraft, and it recovers after going to the menu and loading the 737 again. Step 5 is done: the owner has tested a clean install, and the mode knob is followed at once in a new cockpit. The licence acceptance step works on the device. The owner has flown with it, and version 1.0.0 is tagged. **Next: the owner makes the repo public and uploads it to flightsim.to.** Items marked "unverified" have not been tried against the sim.
 
 ## Commands
 
@@ -15,7 +15,7 @@ Step 1 is done: on 22 December 2026 every function was read and written on the r
 - `npx streamdeck restart io.github.cnorthwood.737-stream-deck-radio-panel` loads a new build. It only works because developer mode is on (`npx streamdeck dev`). Without it, the command reports success and does nothing. After adding an action to the manifest, quit and reopen the Stream Deck app.
 - `npm run pack` builds the installer into `dist`. Before opening it on this PC, remove the development link with `npx streamdeck unlink io.github.cnorthwood.737-stream-deck-radio-panel`, because the link points into this repo.
 - After exporting a new profile over the one in `profiles`, run `npm run clean-profile`. It removes the ID of the owner's Stream Deck, and a test fails if the ID is there.
-- Pushing a tag such as `v0.1.0` makes `.github/workflows/release.yml` test, build and attach the installer to a **draft** release. The tag sets the plugin's version. Only the owner publishes the draft.
+- Pushing a tag such as `v0.1.0` makes `.github/workflows/release.yml` test, build and attach the installer to a **draft** release, with a zip of it for flightsim.to, which does not accept `.streamDeckPlugin` files. The tag sets the plugin's version. Only the owner publishes the draft.
 - The plugin's own log is in the `logs` folder of the `.sdPlugin` folder.
 - Node comes from `fnm`, which may not be on PATH in an agent's shell. It runs the TypeScript directly, so there is no build step.
 
