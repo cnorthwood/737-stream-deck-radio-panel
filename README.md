@@ -2,6 +2,10 @@
 
 Tunes the radios and works the transponder on PMDG's 737 in Microsoft Flight Simulator 2024. Frequencies are large enough to read at a glance, and MHz and kHz each have their own dial.
 
+| On the Stream Deck + | In the cockpit |
+|---|---|
+| ![A Stream Deck + with keys for VHF 1, VHF 2, NAV 1, NAV 2, squawk, mode and IDENT. The strip above the dials shows 121.700 standby and 121.850 active.](images/stream-deck.jpg) | ![The 737's radio and transponder panels, showing the same VHF 1 frequencies and squawk code.](images/cockpit.jpg) |
+
 This is an unofficial project. It is not made or endorsed by PMDG, Elgato or Microsoft. For flight simulation only.
 
 **PMDG's licence limits this plugin to private, non-commercial entertainment.** It must not be used for training, or by a business.
