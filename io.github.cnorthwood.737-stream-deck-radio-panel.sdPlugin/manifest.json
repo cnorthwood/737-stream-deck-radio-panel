@@ -1,0 +1,161 @@
+{
+  "$schema": "https://schemas.elgato.com/streamdeck/plugins/manifest.json",
+  "UUID": "io.github.cnorthwood.737-stream-deck-radio-panel",
+  "Name": "737 Radio Panel",
+  "Version": "0.1.0.0",
+  "Author": "Chris Northwood",
+  "Description": "Tunes the radios and works the transponder on the PMDG 737 in MSFS 2024.",
+  "Category": "737 Radio Panel",
+  "CategoryIcon": "imgs/category",
+  "Icon": "imgs/plugin",
+  "CodePath": "bin/plugin.cjs",
+  "SDKVersion": 3,
+  "Software": {
+    "MinimumVersion": "7.1"
+  },
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Nodejs": {
+    "Version": "24"
+  },
+  "Actions": [
+    {
+      "Name": "VHF 1",
+      "UUID": "io.github.cnorthwood.737-stream-deck-radio-panel.vhf1",
+      "Icon": "imgs/vhf1",
+      "Tooltip": "Tunes VHF 1 with the dials.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/vhf1"
+        }
+      ]
+    },
+    {
+      "Name": "VHF 2",
+      "UUID": "io.github.cnorthwood.737-stream-deck-radio-panel.vhf2",
+      "Icon": "imgs/vhf2",
+      "Tooltip": "Tunes VHF 2 with the dials.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/vhf2"
+        }
+      ]
+    },
+    {
+      "Name": "NAV 1",
+      "UUID": "io.github.cnorthwood.737-stream-deck-radio-panel.nav1",
+      "Icon": "imgs/nav1",
+      "Tooltip": "Tunes NAV 1 with the dials.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/nav1"
+        }
+      ]
+    },
+    {
+      "Name": "NAV 2",
+      "UUID": "io.github.cnorthwood.737-stream-deck-radio-panel.nav2",
+      "Icon": "imgs/nav2",
+      "Tooltip": "Tunes NAV 2 with the dials.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/nav2"
+        }
+      ]
+    },
+    {
+      "Name": "Squawk",
+      "UUID": "io.github.cnorthwood.737-stream-deck-radio-panel.squawk",
+      "Icon": "imgs/squawk",
+      "Tooltip": "Sets the squawk with the dials, one digit each.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/squawk"
+        }
+      ]
+    },
+    {
+      "Name": "Transponder mode",
+      "UUID": "io.github.cnorthwood.737-stream-deck-radio-panel.mode",
+      "Icon": "imgs/mode",
+      "Tooltip": "Press for TA/RA or ALT RPTG OFF. Hold for standby.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/mode"
+        }
+      ]
+    },
+    {
+      "Name": "IDENT",
+      "UUID": "io.github.cnorthwood.737-stream-deck-radio-panel.ident",
+      "Icon": "imgs/ident",
+      "Tooltip": "Sends an IDENT.",
+      "Controllers": [
+        "Keypad"
+      ],
+      "UserTitleEnabled": false,
+      "States": [
+        {
+          "Image": "imgs/ident"
+        }
+      ]
+    },
+    {
+      "Name": "Panel dial",
+      "UUID": "io.github.cnorthwood.737-stream-deck-radio-panel.dial",
+      "Icon": "imgs/dial",
+      "Tooltip": "Put one on each of the four dials.",
+      "Controllers": [
+        "Encoder"
+      ],
+      "UserTitleEnabled": false,
+      "Encoder": {
+        "layout": "layouts/strip-slice.json",
+        "TriggerDescription": {
+          "Rotate": "Tune standby or change a squawk digit",
+          "Push": "Swap active and standby"
+        }
+      },
+      "States": [
+        {
+          "Image": "imgs/dial"
+        }
+      ]
+    }
+  ],
+  "Profiles": [
+    {
+      "Name": "profiles/PMDG 737 Radio Panel",
+      "DeviceType": 7,
+      "Readonly": false
+    }
+  ]
+}
